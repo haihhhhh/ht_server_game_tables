@@ -1,5 +1,7 @@
 # HT 游戏配置表
 
+**简体中文** · [English](README.en.md)
+
 [HT 游戏服务端模板](https://github.com/haihhhhh/ht_server_game_template)使用的配置表源。策划在 Excel 中调数值，客户端与服务端从同一份源表导出各自需要的格式。
 
 | 源表 | 用途 |
