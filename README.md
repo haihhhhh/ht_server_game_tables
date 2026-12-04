@@ -1,12 +1,19 @@
-# ht_server_game_tables（共享配置表源）
+# HT 游戏配置表
 
-策划维护 Datas 下的 Excel，服务端维护并同步 Defines/tables.xml 的类型和字段。客户端与服务端使用同一份源表，各自导出需要的语言和数据格式。
+[HT 游戏服务端模板](https://github.com/haihhhhh/ht_server_game_template)使用的配置表源。策划在 Excel 中调数值，客户端与服务端从同一份源表导出各自需要的格式。
 
-默认工具：Luban 5.1.0，运行环境 .NET 8。texts.xlsx 是文本；items.xlsx 是经验道具；levels.xlsx 是等级累计经验门槛，最后一级的经验是玩法上限。示例1001道具每个加10经验，等级从1至11、累计经验从0至1000，项目按玩法修改。
-服务端导出入口位于 ../ht_server_game_template/scripts/Generate-Tables.bat 或 .sh，生成 Go 类型和 JSON，工具产物全部忽略、不入库。
+| 源表 | 用途 |
+|---|---|
+| [items.xlsx](Datas/items.xlsx) | 配置经验道具的编号、使用等级和每件增加的经验。 |
+| [levels.xlsx](Datas/levels.xlsx) | 配置每一级所需的累计经验。角色使用道具后，服务端用此表计算等级。 |
+| [texts.xlsx](Datas/texts.xlsx) | 按文本 ID 查找内容，例如欢迎语。 |
 
-不要把 Luban 的 outputCodeDir 指向手写代码目录；工具可能清理该目录。当前固定输出到 common/gamedata/generated，数据到 tables/exported。正式发布时将完整数据目录作为一个版本发布，服务内调用 Module.Reload 整套切换。
+只改数值时，编辑对应 Excel 即可。新增表或修改字段时，还要同步调整 [tables.xml](Defines/tables.xml) 中的类型、索引和输入文件，再更新两端读取这些字段的代码。[luban.conf](luban.conf) 定义了 `server` 和 `client` 两个导出目标。
 
-官方工具与说明：https://github.com/focus-creative-games/luban/releases/tag/v5.1.0 、https://www.datable.cn/docs/guide/install 。工具不要求部署到生产游戏进程。
+## 生成与使用
 
-本项目采用 [MIT 许可证](LICENSE)。
+1. 将本仓库放在服务端模板的同级目录。构建机按[模板构建指南](https://github.com/haihhhhh/ht_server_game_template/blob/master/docs/getting-started.md)准备 Go、Luban 5.1.0 和 .NET 8 运行时。
+2. 在模板根目录运行 Windows 的 `scripts\Generate-Tables.bat` 或 Linux 的 `sh scripts/Generate-Tables.sh`。脚本导出 `server` 目标，在 `common/gamedata/generated/` 生成 Go 类型，在 `tables/exported/` 生成 JSON 和包含文件摘要的 `manifest.json`。生成目录请留给工具使用，不放手写代码，也不提交生成物。
+3. 发布时把整个 `tables/exported/` 作为同一个版本交给 game。调整表值后，可在每个 game 的控制台执行 `reload-tables <完整包目录>`。校验通过后，原表和等级索引一起切换；正在处理的请求继续使用原版本，校验失败时保留原配置。游戏运行机无需安装 Luban 或 .NET。[配置读取与重载](https://github.com/haihhhhh/ht_server_game_template/blob/master/docs/data-models.md)
+
+客户端可用同一份配置选择 `client` 目标、自行指定输出语言和格式。[Luban 工具](https://github.com/focus-creative-games/luban/releases/tag/v5.1.0) · [MIT 许可证](LICENSE)
